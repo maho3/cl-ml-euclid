@@ -153,11 +153,20 @@ class ForwardCal(Likelihood):
         numpyro.factor('main', jnp.sum(num - den))
 
 
-def model_true(mtrue, zeta, loglam, m0):
-    """Reference: relation fit directly from true masses."""
+def model_true(mtrue, zeta, loglam, m0, loglam_min=None):
+    """Reference: relation fit directly from true masses.
+
+    With a minimum-richness selection (loglam_min = log10(lambda_min)), the
+    richness channel is a truncated Gaussian: each cluster's log-likelihood gains
+    -ln S, S = P(ell >= L | m) = Phi((relation_mean - L)/sigl). Mass is known so
+    there is no marginalization. loglam_min=None recovers the untruncated fit.
+    """
     pi0 = numpyro.sample('pi0', dist.Normal(1.4, 0.5))
     Fm = numpyro.sample('Fm', dist.Normal(1.0, 0.5))
     Gz = numpyro.sample('Gz', dist.Normal(0.0, 1.0))
     sigl = numpyro.sample('sigl', dist.HalfNormal(0.3))
     mean_lam = relation_mean(mtrue, zeta, m0, pi0, Fm, Gz)
-    numpyro.factor('rel', dist.Normal(mean_lam, sigl).log_prob(loglam).sum())
+    ll = dist.Normal(mean_lam, sigl).log_prob(loglam)
+    if loglam_min is not None:
+        ll = ll - log_ndtr((mean_lam - loglam_min) / sigl)
+    numpyro.factor('rel', ll.sum())

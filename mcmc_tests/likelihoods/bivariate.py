@@ -30,7 +30,7 @@ covariance. The main-sample term alone constrains (pi0, F_m, G_z).
 import jax.numpy as jnp
 import numpyro
 import numpyro.distributions as dist
-from jax.scipy.special import logsumexp
+from jax.scipy.special import logsumexp, log_ndtr
 
 from .base import Likelihood, lognorm
 
@@ -41,10 +41,16 @@ class BivariateForwardCal(Likelihood):
     uses_cal_richness = True  # authorized: cal ell calibrates rho/sigl only
 
     def __init__(self, map='linear', rho_map='const', rho_prior=None,
-                 width='const', **cfg):
+                 width='const', lambda_min=None, **cfg):
         super().__init__(map=map, rho_map=rho_map, **cfg)
         self.map = map  # 'linear' | 'quadratic' (mu->m mean map)
         self.rho_map = rho_map  # 'const' | 'linear' (rho vs mass)
+        # lambda_min: minimum-richness selection. When set, the richness channel
+        # is a TRUNCATED Gaussian (ell >= log10(lambda_min)); the only change to
+        # the conditional likelihood is +ln S in the denominator integrand, with
+        # S = P(ell >= L | mu_hat, m) the survival of the conditional richness
+        # (see lambda_cut/MATH.md). None => L=-inf => S=1 => exact no-op.
+        self.lambda_min = lambda_min
         # width: 'const'  -> single global estimator scatter omega
         #        'hetero' -> per-cluster omega_i^2 = omega0^2 + (kappa*sigma_i)^2,
         #                    using the reported posterior width sigma_i. rho stays
@@ -163,7 +169,16 @@ class BivariateForwardCal(Likelihood):
         r_mu_main = mu_main[:, None] - cal_mean_g
         beta_g, sd_g = cond_params(mg - m_ref, om_main)
         rel = pi0 + Fm * (mg - m0) + Gz * zeta_main[:, None]
-        ln_r = lognorm(ell_main[:, None], rel + beta_g * r_mu_main, sd_g)
+        ell_cond_mean = rel + beta_g * r_mu_main          # E[ell | mu_hat, m_g]
+        ln_r = lognorm(ell_main[:, None], ell_cond_mean, sd_g)
+        # truncated richness channel: ell >= L. The numerator (observed ell_i>=L)
+        # is unchanged; only the denominator's mass-channel marginal gains the
+        # survival ln S = ln P(ell >= L | mu_hat, m_g) (MATH.md sec 2,4).
+        ln_S = 0.0
+        if self.lambda_min is not None:
+            L = jnp.log10(jnp.asarray(float(self.lambda_min)))
+            # 1 - Phi((L-mean)/sd) = Phi((mean-L)/sd)
+            ln_S = log_ndtr((ell_cond_mean - L) / sd_g)
         num = logsumexp(ln_pi + ln_c + ln_r, axis=1)
-        den = logsumexp(ln_pi + ln_c, axis=1)
+        den = logsumexp(ln_pi + ln_c + ln_S, axis=1)
         numpyro.factor('main', jnp.sum(num - den))

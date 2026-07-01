@@ -238,7 +238,7 @@ class Data:
     """
 
     def __init__(self, model, dataset='dC100', summary='mean', cal_frac=0.2,
-                 seed=0, z0=Z0, m0_piv=M0_PIV):
+                 seed=0, z0=Z0, m0_piv=M0_PIV, lambda_min=None):
         raw = _load_raw()
         self.model = model
         self.dataset = dataset
@@ -247,6 +247,11 @@ class Data:
         self.seed = seed
         self.z0 = z0
         self.m0_piv = m0_piv
+        # minimum-richness selection: keep only lambda_phot >= lambda_min in the
+        # relation fit. Applied AFTER fitting phi(m|z) so phi stays the parent
+        # Gaussian population; the survival term S in the truncated likelihood
+        # does the selection reweighting (see lambda_cut/MATH.md). None = no cut.
+        self.lambda_min = lambda_min
 
         d = dataset
         samps, mu_g, sig_g = _get_samps(d, model, raw)
@@ -293,10 +298,25 @@ class Data:
         self.N = len(self.mu)
 
         # population prior pi(m|z) = N(mu_phi(z), sig_pi), Gaussian (constraint 3)
+        # Fit on the FULL (pre-cut) population: phi is the parent distribution;
+        # the survival term S handles the richness selection, so phi must NOT be
+        # re-fit on the selected sample (that would double-count the cut).
         reg_phi = LinearRegression().fit(self.zeta[:, None], self.mtrue)
         self.mpi = reg_phi.predict(self.zeta[:, None])
         self.sig_pi = float(np.std(self.mtrue - self.mpi))
         self.reg_phi = reg_phi
+
+        # apply the minimum-richness selection to every per-cluster array
+        self.N_full = len(self.mu)
+        if lambda_min is not None:
+            keep = (10.0 ** self.ell) >= lambda_min
+            for a in ('samps', 'mu_mean', 'mu_med', 'sigma', 'skew', 'mtrue',
+                      'z', 'ell', 'zeta', 'mu', 'mpi'):
+                v = getattr(self, a)
+                if v is not None:
+                    setattr(self, a, v[keep])
+
+        self.N = len(self.mu)
 
         # deterministic cal/main split
         rng = np.random.default_rng(seed)

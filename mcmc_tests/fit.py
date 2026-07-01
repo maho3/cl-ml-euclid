@@ -67,14 +67,21 @@ def run_candidate(data, likelihood, m0, m_ref, settings=None, seed=0,
 
 
 def run_reference(data, m0, settings=None, seed=1, dense_mass=True):
-    """Forward fit on TRUE masses, main sample (constraint: same clusters)."""
+    """Forward fit on TRUE masses, main sample (constraint: same clusters).
+
+    If `data` carries a richness selection (data.lambda_min), the reference is
+    fit with the matching truncated channel so the comparison stays fair.
+    """
     settings = settings or FAST
     ref = data.reference()
+    lam_min = getattr(data, 'lambda_min', None)
+    loglam_min = None if lam_min is None else float(np.log10(lam_min))
     kernel = NUTS(model_true, dense_mass=dense_mass)
     mcmc = MCMC(kernel, num_warmup=settings['num_warmup'],
                 num_samples=settings['num_samples'],
                 num_chains=settings['num_chains'],
                 chain_method='vectorized', progress_bar=False)
     mcmc.run(jax.random.PRNGKey(seed), jnp.asarray(ref['mtrue']),
-             jnp.asarray(ref['zeta']), jnp.asarray(ref['ell']), m0)
+             jnp.asarray(ref['zeta']), jnp.asarray(ref['ell']), m0,
+             loglam_min=loglam_min)
     return mcmc.get_samples(), mcmc
