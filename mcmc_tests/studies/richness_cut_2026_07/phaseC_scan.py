@@ -6,8 +6,8 @@ its CUT-MATCHED true-mass reference, then record the 3D tension d, the parameter
 medians/errors, and the retained sample sizes. cut=0 -> lambda_min=None (no cut),
 the baseline already adopted in the COLLAB report.
 
-Writes lambda_cut/results.json (the ledger) + per-fit corner overlays.
-Run: python -m mcmc_tests.lambda_cut.phaseC_scan
+Writes studies/richness_cut_2026_07/results.json (the ledger) + per-fit corner overlays.
+Run: python -m mcmc_tests.studies.richness_cut_2026_07.phaseC_scan
 """
 import os
 import json

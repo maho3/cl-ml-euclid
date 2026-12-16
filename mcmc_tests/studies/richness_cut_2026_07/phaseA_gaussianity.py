@@ -13,7 +13,7 @@ phi_sel measured directly from data, independent of any likelihood). Run for the
 true-mass population once (it is the same set of clusters regardless of mass
 model); the mass-model choice does not enter phi_sel.
 
-Output: lambda_cut/plots/phaseA_gaussianity.png + printed table.
+Output: studies/richness_cut_2026_07/plots/phaseA_gaussianity.png + printed table.
 """
 import os
 
