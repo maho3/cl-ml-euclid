@@ -49,7 +49,7 @@ class BivariateForwardCal(Likelihood):
         # is a TRUNCATED Gaussian (ell >= log10(lambda_min)); the only change to
         # the conditional likelihood is +ln S in the denominator integrand, with
         # S = P(ell >= L | mu_hat, m) the survival of the conditional richness
-        # (see lambda_cut/MATH.md). None => L=-inf => S=1 => exact no-op.
+        # (see studies/richness_cut_2026_07/MATH.md). None => L=-inf => S=1 => exact no-op.
         self.lambda_min = lambda_min
         # width: 'const'  -> single global estimator scatter omega
         #        'hetero' -> per-cluster omega_i^2 = omega0^2 + (kappa*sigma_i)^2,

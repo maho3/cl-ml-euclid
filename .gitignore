@@ -172,5 +172,6 @@ diagram
 saved_samples/
 for_oscar
 paper/
-mcmc_tests/experiments
+mcmc_tests/studies/likelihood_search_2026_06/experiments
 mcmc_tests/collab_results
+CLAUDE.md

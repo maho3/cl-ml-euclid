@@ -250,7 +250,7 @@ class Data:
         # minimum-richness selection: keep only lambda_phot >= lambda_min in the
         # relation fit. Applied AFTER fitting phi(m|z) so phi stays the parent
         # Gaussian population; the survival term S in the truncated likelihood
-        # does the selection reweighting (see lambda_cut/MATH.md). None = no cut.
+        # does the selection reweighting (see studies/richness_cut_2026_07/MATH.md). None = no cut.
         self.lambda_min = lambda_min
 
         d = dataset

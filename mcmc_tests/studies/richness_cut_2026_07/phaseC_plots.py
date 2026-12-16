@@ -1,4 +1,4 @@
-"""Phase C headline diagnostics from lambda_cut/results.json.
+"""Phase C headline diagnostics from studies/richness_cut_2026_07/results.json.
 
 Two products:
   - phaseC_summary.png: 2x2 panels vs lambda_min for mamp and gnn_npe --

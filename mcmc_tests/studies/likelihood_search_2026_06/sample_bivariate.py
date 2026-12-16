@@ -23,9 +23,9 @@ import numpyro.distributions as dist
 from jax.scipy.special import logsumexp
 from numpyro.infer import MCMC, NUTS
 
-from .data import Data, M0_PIV
-from .likelihoods.base import lognorm
-from .fit import run_reference
+from mcmc_tests.data import Data, M0_PIV
+from mcmc_tests.likelihoods.base import lognorm
+from mcmc_tests.fit import run_reference
 
 
 def _model(samps_main, zeta_main, ell_main, mpi_main, sig_pi,
@@ -117,10 +117,10 @@ def run_sample_final(model, tag, title, rho_mode='cal', S=30, G=140,
                      settings=None, seed=3, cal_frac=0.1):
     import os
     import json
-    from .two_stage import stage1_calibrate
-    from .compare import tension
-    from .collab_plots import corner_true_pred, scaling_plot, PLOTS
-    from .collab_run import RES
+    from mcmc_tests.two_stage import stage1_calibrate
+    from mcmc_tests.compare import tension
+    from mcmc_tests.collab_plots import corner_true_pred, scaling_plot, PLOTS
+    from mcmc_tests.collab_run import RES
 
     D = Data(model, 'dC100', cal_frac=cal_frac, seed=seed)
     fixed = stage1_calibrate(D)
