@@ -24,5 +24,5 @@ echo "Running model $MODEL on data $DATA"
 if [ $MODEL = "gnn" ]; then
     python run_gnn.py --data $DATA --fold $FOLD --from_scratch=$FROM_SCRATCH
 else
-    python run.py --data $DATA --fold $FOLD --model $MODEL --from_scratch=$FROM_SCRATCH
+    python run_ml_models.py --data $DATA --fold $FOLD --model $MODEL --from_scratch=$FROM_SCRATCH
 fi
