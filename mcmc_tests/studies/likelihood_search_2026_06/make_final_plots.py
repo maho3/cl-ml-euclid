@@ -1,7 +1,7 @@
 """Final-plot helper: full-parameter corner (candidate, with true-mass reference
 medians marked) and the calibrated p(mass | lambda) from the fitted relation.
 
-Usage: python -m mcmc_tests.make_final_plots <experiment_name> [--seed 3]
+Usage: python -m mcmc_tests.studies.likelihood_search_2026_06.make_final_plots <experiment_name> [--seed 3]
 """
 import argparse
 import json
@@ -13,7 +13,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import corner
 
-from .data import Data, M0_PIV, Z0
+from mcmc_tests.data import Data, M0_PIV, Z0
 
 EXPDIR = join(dirname(__file__), 'experiments')
 

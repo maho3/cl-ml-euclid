@@ -1,7 +1,7 @@
 """CLI / experiment driver for the forward calibration search.
 
 Usage:
-    python -m mcmc_tests.run --name v7_quad --map quadratic --summary mean
+    python -m mcmc_tests.studies.likelihood_search_2026_06.run --name v7_quad --map quadratic --summary mean
                               [--model gnn_npe --data dC100 --full]
 
 Each run writes experiments/<name>/ with config.json, samples.npz, compare.json,
@@ -15,12 +15,12 @@ from os.path import join
 
 import numpy as np
 
-from .data import Data, M0_PIV
-from .checks import diagnose, predict_bias
-from .fit import run_candidate, run_reference, FAST, FULL
-from .gates import grid_vs_closed, speed
-from .compare import tension, save_compare, corner_overlay
-from .likelihoods.forward_cal import ForwardCal
+from mcmc_tests.data import Data, M0_PIV
+from mcmc_tests.checks import diagnose, predict_bias
+from mcmc_tests.fit import run_candidate, run_reference, FAST, FULL
+from mcmc_tests.gates import grid_vs_closed, speed
+from mcmc_tests.compare import tension, save_compare, corner_overlay
+from mcmc_tests.likelihoods.forward_cal import ForwardCal
 
 EXPDIR = join(os.path.dirname(__file__), 'experiments')
 RESULTS = join(os.path.dirname(__file__), 'RESULTS.md')
@@ -57,7 +57,7 @@ def experiment(name, model='gnn_npe', data='dC100', summary='mean',
 
     D = Data(model, data, summary=summary, cal_frac=cal_frac, seed=seed)
     if channel == 'bivariate':
-        from .likelihoods.bivariate import BivariateForwardCal
+        from mcmc_tests.likelihoods.bivariate import BivariateForwardCal
         lik = BivariateForwardCal(map=map if map in ('linear', 'quadratic')
                                   else 'linear', rho_map=rho_map)
     else:
