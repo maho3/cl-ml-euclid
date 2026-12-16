@@ -17,6 +17,7 @@ class SynthData:
         self.N = len(mu); self.model = model; self.dataset = dataset
         self.summary = summary; self.z = (10 ** zeta) * (1 + Z0) - 1
         self.skew = np.zeros_like(mu)
+        self.samps = None   # no per-cluster sample arrays (Gaussian summary)
 
     def main(self):
         s = self.sel
